@@ -116,6 +116,7 @@ const products = [
     actives: ["Kojic Acid", "Tranexamic Acid"],
     rating: 5.0,
     reviews: 74,
+    inStock: false,
     pairId: 8,
     image: "images/glowgetter wash.png",
     fullImage: "images/glowgetter wash.png"
