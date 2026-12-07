@@ -269,6 +269,29 @@ const products = [
 
 const PRODUCT_ORIGIN_NOTE = "Formulated in Maryland, USA • Manufactured in China under strict ISO standards.";
 
+// Christmas 2026 — seasonal labels for the existing catalogue (styling only, no price/product changes).
+const christmasLabels = {
+  1: "Christmas Glow Favourite",
+  2: "Holiday Skincare Pick",
+  3: "Festive Beauty Essential",
+  4: "The Gift of Radiance",
+  5: "Christmas Glow Favourite",
+  6: "Holiday Skincare Pick",
+  7: "The Gift of Radiance",
+  8: "Festive Beauty Essential",
+  9: "The Gift of Radiance",
+  10: "Holiday Skincare Pick",
+  11: "Festive Beauty Essential",
+  12: "Christmas Glow Favourite",
+  13: "Holiday Skincare Pick"
+};
+
+// Existing products featured in the festive homepage sections.
+const CHRISTMAS_FEATURED = {
+  collection: [13, 11, 1, 12],
+  edit: [5, 9, 6, 3]
+};
+
 const routineMatches = {
   smooth: {
     title: "The Exfoliating & Smoothing Set",
@@ -610,6 +633,54 @@ function setupHeroSlider() {
   }, 4500);
 }
 
+// Christmas 2026 Sections — rendered from the existing catalogue, prices untouched.
+function christmasProductCard(p) {
+  const inStock = p.inStock !== false;
+  const festiveLabel = christmasLabels[p.id] || "Festive Beauty Essential";
+  return `
+    <article class="xmas-product">
+      <div class="xmas-product-media">
+        <img src="${encodeURI(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" />
+        <span class="xmas-product-tag">${escapeHtml(festiveLabel)}</span>
+      </div>
+      <div class="xmas-product-body">
+        <p class="xmas-product-cat">${escapeHtml(p.category)}</p>
+        <h3 class="xmas-product-name">${escapeHtml(p.name)}</h3>
+        <p class="xmas-product-price">${formatNaira(p.price)}</p>
+        <div class="xmas-product-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-xmas-action="about" data-id="${p.id}">View</button>
+          <button class="btn btn-gold btn-sm" type="button" data-xmas-action="add" data-id="${p.id}"${inStock ? "" : " disabled"}>${inStock ? "Add to Bag" : "Sold Out"}</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderChristmasProducts(containerId, ids) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = ids
+    .map(function (id) { return products.find(function (p) { return p.id === id; }); })
+    .filter(Boolean)
+    .map(christmasProductCard)
+    .join("");
+}
+
+function setupChristmasSections() {
+  renderChristmasProducts("xmas-collection-grid", CHRISTMAS_FEATURED.collection);
+  renderChristmasProducts("xmas-edit-grid", CHRISTMAS_FEATURED.edit);
+
+  document.querySelectorAll(".xmas-products").forEach(function (grid) {
+    grid.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-xmas-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.xmasAction === "add") addToCart(id);
+      if (btn.dataset.xmasAction === "about") openProductAbout(id);
+    });
+  });
+}
+
 // Routine Matcher Setup
 function renderRoutineFinder() {
   if (!el.routineResult || !el.routineTabs) return;
@@ -720,14 +791,16 @@ function renderProducts() {
   el.grid.innerHTML = pageItems.map(function (p) {
     const activesHtml = p.actives.map(a => `<span class="active-chip">${escapeHtml(a)}</span>`).join("");
     const inStock = p.inStock !== false;
+    const festiveLabel = christmasLabels[p.id] || "Festive Beauty Essential";
     return `
-      <article class="card">
+      <article class="card is-festive">
         <div class="card-image-wrap">
           <span class="card-badge">pH 5.5</span>
           ${inStock ? "" : '<span class="stock-badge">Out of Stock</span>'}
           <img src="${encodeURI(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" fetchpriority="low" data-action="lightbox" data-src="${encodeURI(p.fullImage || p.image)}" />
         </div>
         <div class="card-body">
+          <p class="card-festive-label"><span aria-hidden="true">✦</span>${escapeHtml(festiveLabel)}<span aria-hidden="true">✦</span></p>
           <p class="card-brand">${escapeHtml(p.brand)} • ${escapeHtml(p.category)}</p>
           <h3 class="card-title">${escapeHtml(p.name)}</h3>
           <div class="card-rating">
@@ -1590,6 +1663,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initElements();
   loadCartState();
   setupHeroSlider();
+  setupChristmasSections();
   setupRoutineFinder();
   setupEventListeners();
   populateStateOptions();
