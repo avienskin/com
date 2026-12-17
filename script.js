@@ -248,6 +248,7 @@ const products = [
     actives: ["Glycolic Acid (AHA)", "Vitamin C"],
     rating: 4.9,
     reviews: 64,
+    inStock: false,
     pairId: 1,
     image: "images/smoother lotion.jpg",
     fullImage: "images/smoother lotion.jpg"
